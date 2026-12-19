@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{fragments-publico :: head('Administrador')}"></head>
+<body>
+<header th:replace="~{fragments-publico :: header}"></header>
+<main class="page narrow">
+  <h1>Panel de administrador</h1>
+  <form class="card" method="post" th:action="@{/admin/login}">
+    <p class="alert" role="alert" th:if="${param.error}">Usuario o contraseña incorrectos.</p>
+    <div class="field"><label class="q" for="username">Usuario</label><input class="input" id="username" name="username" autocomplete="username" required></div>
+    <div class="field"><label class="q" for="password">Contraseña</label><input class="input" id="password" name="password" type="password" autocomplete="current-password" required></div>
+    <button class="btn" type="submit">Ingresar</button>
+  </form>
+</main>
+<footer th:replace="~{fragments-publico :: footer}"></footer>
+</body>
+</html>

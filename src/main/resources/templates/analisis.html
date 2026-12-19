@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Análisis univariado')}"></head>
+<body>
+<header th:replace="~{fragments :: encabezado(${activo})}"></header>
+
+<main class="container-xl py-4">
+    <h1 class="h4 mb-3">Análisis univariado</h1>
+
+    <!-- Filtros -->
+    <div class="card shadow-sm mb-4"><div class="card-body">
+        <div class="row g-3 align-items-end">
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold">Encuesta</label>
+                <select id="f-encuesta" class="form-select">
+                    <option value="titulados">Titulados</option>
+                    <option value="empleadores">Empleadores</option>
+                </select>
+            </div>
+            <div class="col-md-5">
+                <label class="form-label small fw-semibold">Variable / columna</label>
+                <input id="f-buscar" class="form-control form-control-sm mb-1" placeholder="Buscar variable… (ej. satisfacción, rubro, años)">
+                <select id="f-variable" class="form-select"></select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold">Origen de datos</label>
+                <select id="f-origen" class="form-select">
+                    <option value="TODOS">Todos</option>
+                    <option value="EXCEL_HISTORICO">EXCEL_HISTORICO</option>
+                    <option value="FORMULARIO_WEB">FORMULARIO_WEB</option>
+                </select>
+            </div>
+            <div class="col-md-2 d-grid">
+                <button id="btn-analizar" class="btn btn-primary"><i class="bi bi-play-fill"></i> Analizar</button>
+            </div>
+        </div>
+    </div></div>
+
+    <div id="estado" class="text-muted">Elija una variable para calcular el análisis.</div>
+
+    <div id="resultado" class="d-none">
+        <div class="d-flex flex-wrap align-items-baseline gap-2 mb-3">
+            <h2 class="h5 mb-0" id="r-titulo"></h2>
+            <span class="badge text-bg-secondary" id="r-tipo"></span>
+            <span class="small text-muted" id="r-meta"></span>
+        </div>
+
+        <!-- Numérica -->
+        <section id="sec-num" class="d-none">
+            <div class="row g-3">
+                <div class="col-lg-5"><div class="card h-100"><div class="card-header">Estadísticos descriptivos</div>
+                    <div class="card-body p-0"><table class="table table-sm mb-0" id="t-stats"></table></div></div></div>
+                <div class="col-lg-7"><div class="card h-100"><div class="card-header">Tabla de frecuencias por intervalos (regla de Sturges)</div>
+                    <div class="card-body p-0 table-responsive"><table class="table table-sm mb-0" id="t-intervalos"></table></div></div></div>
+            </div>
+            <div class="row g-3 mt-1">
+                <div class="col-lg-6"><div class="card"><div class="card-header">Histograma</div><div class="card-body"><canvas id="c-hist"></canvas></div></div></div>
+                <div class="col-lg-6"><div class="card"><div class="card-header">Ojiva (frecuencia acumulada %)</div><div class="card-body"><canvas id="c-ojiva"></canvas></div></div></div>
+                <div class="col-12"><div class="card"><div class="card-header">Boxplot (regla de Tukey)</div><div class="card-body"><canvas id="c-box" height="110"></canvas></div></div></div>
+            </div>
+        </section>
+
+        <!-- Categórica / Likert / múltiple -->
+        <section id="sec-cat" class="d-none">
+            <div class="row g-3">
+                <div class="col-lg-5"><div class="card h-100"><div class="card-header">Tabla de frecuencias</div>
+                    <div class="card-body p-0 table-responsive"><table class="table table-sm mb-0" id="t-freq"></table></div></div></div>
+                <div class="col-lg-7"><div class="card h-100"><div class="card-header" id="h-barras">Gráfico de barras</div>
+                    <div class="card-body"><canvas id="c-barras"></canvas></div></div></div>
+                <div class="col-lg-6"><div class="card"><div class="card-header">Gráfico de dona</div>
+                    <div class="card-body"><canvas id="c-dona"></canvas></div></div></div>
+                <div class="col-lg-6" id="col-rank"><div class="card"><div class="card-header">Ranking (barras horizontales)</div>
+                    <div class="card-body"><canvas id="c-rank"></canvas></div></div></div>
+            </div>
+        </section>
+
+        <!-- Interpretación automática -->
+        <div class="card border-primary mt-4 interpretacion">
+            <div class="card-header bg-primary text-white"><i class="bi bi-chat-square-text"></i> Interpretación automática</div>
+            <div class="card-body" id="interpretacion"></div>
+        </div>
+    </div>
+</main>
+
+<th:block th:replace="~{fragments :: scripts}"></th:block>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script th:src="@{/js/analisis.js}"></script>
+</body>
+</html>

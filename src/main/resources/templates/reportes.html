@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Reportes')}"></head>
+<body>
+<header th:replace="~{fragments :: encabezado(${activo})}"></header>
+
+<main class="container-xl py-4">
+    <h1 class="h4 mb-1">Reportes y exportación</h1>
+    <p class="text-muted small mb-3">Elija qué incluir y descargue un Excel con <strong>gráficos nativos</strong> o los datos limpios en CSV. Ningún archivo contiene datos personales.</p>
+
+    <div class="row g-3">
+        <div class="col-lg-7"><div class="card shadow-sm h-100">
+            <div class="card-header"><i class="bi bi-file-earmark-excel"></i> Informe Excel (.xlsx) con gráficos</div>
+            <div class="card-body">
+                <div class="form-check"><input class="form-check-input" type="checkbox" id="c-limpieza" checked>
+                    <label class="form-check-label" for="c-limpieza"><strong>Resumen de limpieza e integridad</strong> — totales por origen_dato, nulos, atípicos, empresas únicas y matriz ARCUSUR <span class="text-muted small">(hoja Resumen_Limpieza_ARCUSUR)</span></label></div>
+                <div class="form-check"><input class="form-check-input" type="checkbox" id="c-univariado" checked>
+                    <label class="form-check-label" for="c-univariado"><strong>Análisis univariado completo</strong> — frecuencias, estadísticos y gráficos de barras <span class="text-muted small">(Analisis_Univariado)</span></label></div>
+                <div class="form-check"><input class="form-check-input" type="checkbox" id="c-cruces" checked>
+                    <label class="form-check-label" for="c-cruces"><strong>Cruces bivariados y multivariados</strong> — tablas, χ², p-valor, V de Cramér y gráficos <span class="text-muted small">(Cruces_Seleccionados)</span></label></div>
+                <div class="form-check"><input class="form-check-input" type="checkbox" id="c-proyeccion" checked>
+                    <label class="form-check-label" for="c-proyeccion"><strong>Proyección / simulación y articulación ARCUSUR</strong> — escenarios a 5 años <span class="text-muted small">(Proyeccion_Futuro; supuestos por defecto)</span></label></div>
+                <div class="form-check"><input class="form-check-input" type="checkbox" id="c-datos" checked>
+                    <label class="form-check-label" for="c-datos"><strong>Datos limpios</strong> de titulados y empleadores <span class="text-muted small">(Datos_Titulados_Limpios, Datos_Empleadores_Limpios)</span></label></div>
+                <hr>
+                <div class="d-flex flex-wrap justify-content-between align-items-center mb-1">
+                    <span class="fw-semibold small">Cruces a incluir</span>
+                    <span class="small"><a href="#" id="sel-todos">marcar todos</a> · <a href="#" id="sel-ninguno">ninguno</a> · <a href="#" id="sel-bi">solo bivariados</a> · <a href="#" id="sel-multi">solo multivariados</a></span>
+                </div>
+                <div class="row" id="lista-cruces" style="max-height:340px;overflow-y:auto"></div>
+                <div class="d-grid mt-3"><button class="btn btn-primary" id="btn-xlsx"><i class="bi bi-download"></i> Descargar informe Excel</button></div>
+                <div class="form-text">Con todos los cruces marcados el archivo puede tardar un poco en generarse.</div>
+            </div>
+        </div></div>
+
+        <div class="col-lg-5"><div class="card shadow-sm h-100">
+            <div class="card-header"><i class="bi bi-filetype-csv"></i> Datos limpios en CSV</div>
+            <div class="card-body">
+                <p class="small">Archivos UTF-8 (con tildes correctas en Excel). Sin correos, teléfonos, empresas ni identificadores de participante.
+                    Los «Sí/No» vienen como texto y las escalas Likert como código numérico.</p>
+                <div class="d-grid gap-2">
+                    <a class="btn btn-outline-primary" th:href="@{/reportes/csv(tabla='titulados')}"><i class="bi bi-download"></i> CSV Titulados</a>
+                    <a class="btn btn-outline-primary" th:href="@{/reportes/csv(tabla='empleadores')}"><i class="bi bi-download"></i> CSV Empleadores</a>
+                </div>
+                <div class="alert alert-info small mt-3 mb-0"><i class="bi bi-info-circle"></i> El CSV es texto plano: <strong>no puede contener gráficos</strong>.
+                    Los gráficos nativos de Excel están en el informe <code>.xlsx</code>.</div>
+            </div>
+        </div></div>
+    </div>
+</main>
+
+<th:block th:replace="~{fragments :: scripts}"></th:block>
+<script th:src="@{/js/reportes.js}"></script>
+</body>
+</html>

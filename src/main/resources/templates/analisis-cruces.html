@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Cruces bivariado y multivariado')}"></head>
+<body>
+<header th:replace="~{fragments :: encabezado(${activo})}"></header>
+
+<main class="container-xl py-4">
+    <h1 class="h4 mb-1">Análisis bivariado y multivariado dinámico</h1>
+    <p class="text-muted small mb-3">Cruce dos variables (X filas × Y columnas), segmente con una capa Z y restrinja con un filtro W.
+        El tipo de prueba se elige automáticamente según el tipo de variables.</p>
+
+    <!-- Cruces rápidos -->
+    <div class="accordion mb-3" id="acc-rapidos">
+        <div class="accordion-item">
+            <h2 class="accordion-header">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#col-rapidos">
+                    <i class="bi bi-lightning-charge me-2"></i> Cruces rápidos (30 bivariados + 10 multivariados)
+                </button>
+            </h2>
+            <div id="col-rapidos" class="accordion-collapse collapse" data-bs-parent="#acc-rapidos">
+                <div class="accordion-body">
+                    <ul class="nav nav-tabs mb-3">
+                        <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#rap-titulados" type="button">Titulados (1–15)</button></li>
+                        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#rap-empleadores" type="button">Empleadores (16–30)</button></li>
+                        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#rap-multi" type="button">Multivariados (31–40)</button></li>
+                    </ul>
+                    <div class="tab-content">
+                        <div class="tab-pane fade show active" id="rap-titulados"><div class="d-flex flex-wrap gap-2" id="lista-titulados"></div></div>
+                        <div class="tab-pane fade" id="rap-empleadores"><div class="d-flex flex-wrap gap-2" id="lista-empleadores"></div></div>
+                        <div class="tab-pane fade" id="rap-multi">
+                            <div class="small fw-semibold mb-1">Titulados</div><div class="d-flex flex-wrap gap-2 mb-3" id="lista-multi-titulados"></div>
+                            <div class="small fw-semibold mb-1">Empleadores</div><div class="d-flex flex-wrap gap-2" id="lista-multi-empleadores"></div>
+                        </div>
+                    </div>
+                    <div class="small text-muted mt-2"><i class="bi bi-info-circle"></i> Los botones con <span class="badge text-bg-warning">≈</span> usan el ítem de la encuesta más cercano al tema pedido (pase el cursor para ver la nota).</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Selectores -->
+    <div class="card shadow-sm mb-3"><div class="card-body">
+        <div class="row g-3">
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold">Encuesta</label>
+                <select id="f-encuesta" class="form-select">
+                    <option value="titulados">Titulados</option>
+                    <option value="empleadores">Empleadores</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold">Origen de datos</label>
+                <select id="f-origen" class="form-select">
+                    <option value="TODOS">Todos</option>
+                    <option value="EXCEL_HISTORICO">EXCEL_HISTORICO</option>
+                    <option value="FORMULARIO_WEB">FORMULARIO_WEB</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label small fw-semibold">Variable X (filas) <span class="text-danger">*</span></label>
+                <select id="f-x" class="form-select"></select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label small fw-semibold">Variable Y (columnas) <span class="text-danger">*</span></label>
+                <select id="f-y" class="form-select"></select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label small fw-semibold">Capa Z (segmentar por) <span class="text-muted fw-normal">opcional</span></label>
+                <select id="f-z" class="form-select"></select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label small fw-semibold">Filtro W (variable) <span class="text-muted fw-normal">opcional</span></label>
+                <select id="f-w" class="form-select"></select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label small fw-semibold">Valor del filtro W <span class="text-muted fw-normal">(vacío = segmentar por todos sus valores)</span></label>
+                <select id="f-wvalor" class="form-select" disabled></select>
+            </div>
+            <div class="col-12 d-flex flex-wrap gap-2 align-items-center">
+                <button id="btn-cruzar" class="btn btn-primary"><i class="bi bi-play-fill"></i> Cruzar</button>
+                <button id="btn-limpiar" class="btn btn-outline-secondary"><i class="bi bi-eraser"></i> Limpiar</button>
+                <span class="small text-muted ms-2"><i class="bi bi-info-circle"></i> Los campos de texto libre no aparecen: no se pueden cruzar.
+                    En selección múltiple cada mención cuenta por separado y los % pueden superar 100 %.</span>
+            </div>
+        </div>
+    </div></div>
+
+    <div id="estado" class="text-muted">Elija X e Y (o use un cruce rápido) y pulse «Cruzar».</div>
+
+    <div id="resultado" class="d-none">
+        <div class="d-flex flex-wrap align-items-baseline gap-2 mb-2">
+            <h2 class="h5 mb-0" id="r-titulo"></h2>
+            <span class="badge text-bg-secondary" id="r-tipo"></span>
+        </div>
+        <div id="r-filtros" class="mb-2 d-flex flex-wrap gap-1"></div>
+        <div id="r-adv-global"></div>
+
+        <ul class="nav nav-pills mb-3" id="tabs-seg"></ul>
+        <div id="panel-seg"></div>
+    </div>
+</main>
+
+<th:block th:replace="~{fragments :: scripts}"></th:block>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script th:src="@{/js/cruces.js}"></script>
+</body>
+</html>

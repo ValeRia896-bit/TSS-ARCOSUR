@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Gestión de datos')}"></head>
+<body th:attr="data-tab=${tab}">
+<header th:replace="~{fragments :: encabezado(${activo})}"></header>
+
+<main class="container-xl py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+        <h1 class="h4 mb-0">Gestión de datos</h1>
+        <button class="btn btn-outline-secondary" id="btn-limpieza" title="Quita espacios sobrantes y unifica mayúsculas/tildes">
+            <i class="bi bi-magic"></i> Limpieza rápida
+        </button>
+    </div>
+
+    <div id="avisos"></div>
+
+    <ul class="nav nav-tabs mb-3">
+        <li class="nav-item"><a class="nav-link" th:classappend="${tab == 'titulados'} ? 'active'" th:href="@{/datos(tab='titulados')}">Titulados</a></li>
+        <li class="nav-item"><a class="nav-link" th:classappend="${tab == 'empleadores'} ? 'active'" th:href="@{/datos(tab='empleadores')}">Empleadores</a></li>
+    </ul>
+
+    <form class="row g-2 mb-3" method="get" th:action="@{/datos}">
+        <input type="hidden" name="tab" th:value="${tab}">
+        <div class="col-md-5"><input class="form-control" name="q" th:value="${q}" placeholder="Buscar en las respuestas…"></div>
+        <div class="col-md-3">
+            <select class="form-select" name="origen">
+                <option value="" th:selected="${origen == ''}">Todos los orígenes</option>
+                <option value="EXCEL_HISTORICO" th:selected="${origen == 'EXCEL_HISTORICO'}">EXCEL_HISTORICO</option>
+                <option value="FORMULARIO_WEB" th:selected="${origen == 'FORMULARIO_WEB'}">FORMULARIO_WEB</option>
+            </select>
+        </div>
+        <div class="col-auto"><button class="btn btn-primary"><i class="bi bi-search"></i> Buscar</button></div>
+        <div class="col text-md-end small text-muted align-self-center">
+            <span th:text="${pagina.total()}"></span> registros
+        </div>
+    </form>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle bg-white shadow-sm">
+            <thead class="table-light">
+            <tr>
+                <th>ID</th>
+                <th th:each="c : ${columnas}" th:text="${c.etiqueta()}"></th>
+                <th>Origen</th>
+                <th class="text-end">Acciones</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="f : ${pagina.filas()}">
+                <td class="small text-muted" th:text="${#strings.substring(f.id.toString(), 0, 8)}" th:title="${f.id}"></td>
+                <td th:each="c : ${columnas}" th:text="${f[c.propiedad()]}"></td>
+                <td><span class="badge" th:classappend="${f.origenDato == 'EXCEL_HISTORICO'} ? 'text-bg-secondary' : 'text-bg-primary'"
+                          th:text="${f.origenDato}"></span></td>
+                <td class="text-end text-nowrap">
+                    <button class="btn btn-sm btn-outline-primary btn-editar" th:attr="data-id=${f.id}"><i class="bi bi-pencil"></i></button>
+                    <button class="btn btn-sm btn-outline-danger btn-eliminar" th:attr="data-id=${f.id}"><i class="bi bi-trash"></i></button>
+                </td>
+            </tr>
+            <tr th:if="${pagina.filas().isEmpty()}"><td th:colspan="${columnas.size() + 3}" class="text-center text-muted py-4">Sin registros</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <nav th:if="${pagina.totalPaginas() > 1}">
+        <ul class="pagination justify-content-center">
+            <li class="page-item" th:classappend="${pagina.pagina() == 0} ? 'disabled'">
+                <a class="page-link" th:href="@{/datos(tab=${tab}, origen=${origen}, q=${q}, page=${pagina.pagina() - 1})}">«</a></li>
+            <li class="page-item" th:each="p : ${#numbers.sequence(0, pagina.totalPaginas() - 1)}"
+                th:if="${p == 0 or p == pagina.totalPaginas() - 1 or (p >= pagina.pagina() - 2 and p <= pagina.pagina() + 2)}"
+                th:classappend="${p == pagina.pagina()} ? 'active'">
+                <a class="page-link" th:href="@{/datos(tab=${tab}, origen=${origen}, q=${q}, page=${p})}" th:text="${p + 1}"></a></li>
+            <li class="page-item" th:classappend="${pagina.pagina() + 1 >= pagina.totalPaginas()} ? 'disabled'">
+                <a class="page-link" th:href="@{/datos(tab=${tab}, origen=${origen}, q=${q}, page=${pagina.pagina() + 1})}">»</a></li>
+        </ul>
+    </nav>
+</main>
+
+<!-- Modal de edición (el formulario se construye con /api/datos/{tab}/meta) -->
+<div class="modal fade" id="modal-editar" tabindex="-1">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Editar registro <small class="text-muted" id="modal-id"></small></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body"><div class="row g-3" id="form-campos"></div></div>
+            <div class="modal-footer">
+                <button class="btn btn-light" data-bs-dismiss="modal">Cancelar</button>
+                <button class="btn btn-primary" id="btn-guardar"><i class="bi bi-check2"></i> Guardar cambios</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<th:block th:replace="~{fragments :: scripts}"></th:block>
+<script th:src="@{/js/datos.js}"></script>
+</body>
+</html>

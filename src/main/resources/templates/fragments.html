@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(titulo)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${titulo} + ' · Encuestas Ing. en Sistemas UMSS'">Encuestas</title>
+    <meta name="_csrf" th:if="${_csrf != null}" th:content="${_csrf.token}">
+    <meta name="_csrf_header" th:if="${_csrf != null}" th:content="${_csrf.headerName}">
+    <meta name="robots" content="noindex">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link th:href="@{/css/app.css}" rel="stylesheet">
+</head>
+<body>
+
+<!-- Encabezado institucional: coloca logo-umss.png y logo-fcyt.png en src/main/resources/static/img/ -->
+<header th:fragment="encabezado(activo)">
+    <div class="institucional">
+        <div class="container-xl d-flex align-items-center gap-3 py-2">
+            <img th:src="@{/img/umss.png}" alt="Universidad Mayor de San Simón (UMSS)" class="logo">
+            <img th:src="@{/img/fcyt.png}" alt="Facultad de Ciencias y Tecnología (FCyT)" class="logo">
+            <div class="lh-sm">
+                <div class="fw-semibold">Universidad Mayor de San Simón · Facultad de Ciencias y Tecnología</div>
+                <div class="small opacity-75">Carrera de Ingeniería en Sistemas · Encuestas de Titulados y Empleadores</div>
+            </div>
+        </div>
+    </div>
+    <nav class="navbar navbar-expand-md navbar-dark nav-principal">
+        <div class="container-xl">
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="menu">
+                <ul class="navbar-nav w-100">
+                    <li class="nav-item">
+                        <a class="nav-link" th:classappend="${activo == 'admin'} ? 'active'" th:href="@{/admin}">
+                            <i class="bi bi-house"></i> Inicio admin</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:classappend="${activo == 'carga'} ? 'active'" th:href="@{/carga}">
+                            <i class="bi bi-file-earmark-excel"></i> Carga de Excel</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:classappend="${activo == 'datos'} ? 'active'" th:href="@{/datos}">
+                            <i class="bi bi-table"></i> Gestión de datos</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:classappend="${activo == 'analisis'} ? 'active'" th:href="@{/analisis-univariado}">
+                            <i class="bi bi-bar-chart-line"></i> Análisis univariado</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:classappend="${activo == 'cruces'} ? 'active'" th:href="@{/analisis-cruces}">
+                            <i class="bi bi-diagram-3"></i> Cruces bi/multivariado</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:classappend="${activo == 'simulacion'} ? 'active'" th:href="@{/simulacion}">
+                            <i class="bi bi-graph-up-arrow"></i> Simulación</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:classappend="${activo == 'reportes'} ? 'active'" th:href="@{/reportes}">
+                            <i class="bi bi-file-earmark-bar-graph"></i> Reportes</a>
+                    </li>
+                    <li class="nav-item ms-md-auto">
+                        <form method="post" th:action="@{/admin/logout}" class="m-0">
+                            <button class="nav-link btn btn-link" type="submit"><i class="bi bi-box-arrow-right"></i> Salir</button>
+                        </form>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+</header>
+
+<th:block th:fragment="scripts">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</th:block>
+</body>
+</html>

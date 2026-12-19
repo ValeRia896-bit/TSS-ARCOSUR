@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:fragment="head(title)">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title th:text="${title} + ' · Ing. en Sistemas UMSS'">Encuesta</title>
+  <link rel="stylesheet" th:href="@{/css/publico.css}">
+</head>
+<body>
+<header class="site-header" th:fragment="header">
+  <div class="header-inner">
+    <img class="logo logo-umss" th:src="@{/img/umss.png}" alt="Universidad Mayor de San Simón (UMSS)">
+    <div class="header-title">
+      <p class="ht-main">Carrera de Ingeniería en Sistemas</p>
+      <p class="ht-sub">Autoevaluación para la acreditación ARCUSUR</p>
+    </div>
+    <img class="logo logo-fcyt" th:src="@{/img/fcyt.png}" alt="Facultad de Ciencias y Tecnología (FCyT)">
+  </div>
+</header>
+<footer class="site-footer" th:fragment="footer">
+  <p>Carrera de Ingeniería en Sistemas — Facultad de Ciencias y Tecnología — Universidad Mayor de San Simón | Proyecto de Simulación de Sistemas y Acreditación ARCUSUR.</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{fragments-publico :: head('Su perfil')}"></head>
+<body>
+<header th:replace="~{fragments-publico :: header}"></header>
+<main class="page narrow">
+  <h1>Dos preguntas rápidas</h1>
+  <p class="lead">Con sus respuestas le mostramos la encuesta que corresponde a su perfil.</p>
+  <form class="card" method="post" th:action="@{/filtro}">
+    <p class="alert" role="alert" th:if="${error}" th:text="${error}"></p>
+    <fieldset class="field">
+      <legend class="q">¿Es usted titulado/a de la carrera de Ingeniería en Sistemas de la Facultad de Ciencias y Tecnología (UMSS)?</legend>
+      <div class="choices row">
+        <label class="choice"><input type="radio" name="q1" value="Sí" required><span>Sí</span></label>
+        <label class="choice"><input type="radio" name="q1" value="No"><span>No</span></label>
+      </div>
+    </fieldset>
+    <fieldset class="field">
+      <legend class="q">¿Es usted dueño/a de una empresa del área de sistemas, o tiene un cargo donde contrata o supervisa a un equipo de ingenieros en sistemas?</legend>
+      <div class="choices row">
+        <label class="choice"><input type="radio" name="q2" value="Sí" required><span>Sí</span></label>
+        <label class="choice"><input type="radio" name="q2" value="No"><span>No</span></label>
+      </div>
+    </fieldset>
+    <button class="btn" type="submit">Continuar</button>
+  </form>
+</main>
+<footer th:replace="~{fragments-publico :: footer}"></footer>
+</body>
+</html>

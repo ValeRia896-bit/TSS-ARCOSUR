@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Panel de administrador')}"></head>
+<body>
+<header th:replace="~{fragments :: encabezado(${activo})}"></header>
+
+<main class="container-xl py-4">
+    <h1 class="h4 mb-3">Panel de administrador</h1>
+
+    <div class="row g-2 mb-4">
+        <div class="col-6 col-md-3"><div class="kpi"><div class="kpi-n" th:text="${titulados}">0</div>Titulados</div></div>
+        <div class="col-6 col-md-3"><div class="kpi"><div class="kpi-n" th:text="${empleadores}">0</div>Empleadores</div></div>
+        <div class="col-6 col-md-3"><div class="kpi"><div class="kpi-n" th:text="${ambos}">0</div>Doble perfil</div></div>
+        <div class="col-6 col-md-3"><div class="kpi"><div class="kpi-n" th:text="${contactos}">0</div>Con datos de contacto</div></div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-lg-6"><div class="card shadow-sm h-100">
+            <div class="card-header">Exportar respuestas anónimas</div>
+            <div class="card-body">
+                <p class="small text-muted">Una fila por participante y encuesta. Sin correos, teléfonos ni empresas.</p>
+                <a class="btn btn-primary btn-sm" th:href="@{/admin/export(tabla='anonimas',formato='xlsx')}">Excel (titulados + empleadores)</a>
+                <a class="btn btn-outline-primary btn-sm" th:href="@{/admin/export(tabla='titulados',formato='csv')}">CSV titulados</a>
+                <a class="btn btn-outline-primary btn-sm" th:href="@{/admin/export(tabla='empleadores',formato='csv')}">CSV empleadores</a>
+                <p class="small mt-2 mb-0">¿Quiere un informe con gráficos? Use <a th:href="@{/reportes}">Reportes</a>.</p>
+            </div>
+        </div></div>
+        <div class="col-lg-6"><div class="card shadow-sm h-100">
+            <div class="card-header">Datos de contacto privados</div>
+            <div class="card-body">
+                <p class="small text-muted">Contiene datos personales. Descárguelo solo si lo necesita y guárdelo fuera de los repositorios.</p>
+                <a class="btn btn-outline-secondary btn-sm" th:href="@{/admin/export(tabla='contacto',formato='xlsx')}">Excel</a>
+                <a class="btn btn-outline-secondary btn-sm" th:href="@{/admin/export(tabla='contacto',formato='csv')}">CSV</a>
+            </div>
+        </div></div>
+    </div>
+</main>
+<th:block th:replace="~{fragments :: scripts}"></th:block>
+</body>
+</html>

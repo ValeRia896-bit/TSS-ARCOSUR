@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Carga de Excel')}"></head>
+<body>
+<header th:replace="~{fragments :: encabezado(${activo})}"></header>
+
+<main class="container-xl py-4">
+    <h1 class="h4 mb-1">Carga y limpieza de archivos Excel históricos</h1>
+    <p class="text-muted">Los datos personales (correo, teléfono, LinkedIn, empresa) se separan en
+        <code>datos_contacto_privados</code>; el resto se guarda con <code>origen_dato = EXCEL_HISTORICO</code>.
+        La carga es atómica: si algo falla, no se guarda nada.</p>
+
+    <div class="alert alert-danger" th:if="${error}"><i class="bi bi-exclamation-octagon"></i> <span th:text="${error}"></span></div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-6" th:each="e : ${ {'titulados','empleadores'} }">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h2 class="h6 text-uppercase text-primary" th:text="${e == 'titulados'} ? 'Encuesta de Titulados' : 'Encuesta de Empleadores'"></h2>
+                    <ul class="small text-muted ps-3 mb-3" th:if="${e == 'titulados'}">
+                        <li>Ignora columnas <em>Puntos:</em>, <em>Comentarios:</em> y vacías de Forms</li>
+                        <li>Años de vida profesional y meses de desempleo → un solo número (“1 año”, “6 meses”)</li>
+                        <li>Descarta rellenos (“.”, “-”, “X”, “N/a”) en campos “Otro”</li>
+                        <li>Omite respuestas idénticas en todo (mismas respuestas y mismo contacto)</li>
+                    </ul>
+                    <ul class="small text-muted ps-3 mb-3" th:if="${e == 'empleadores'}">
+                        <li>Omite respuestas idénticas en todo (una misma empresa con respuestas distintas SÍ se importa)</li>
+                        <li>Normaliza la escala Likert de 18 ítems y la selección múltiple de cargos</li>
+                        <li>Compara también contra lo ya guardado en Supabase</li>
+                    </ul>
+                    <form th:action="@{'/carga/' + ${e}(_csrf=${_csrf.token})}" method="post" enctype="multipart/form-data" class="form-carga">
+                        <div class="input-group">
+                            <input type="file" name="archivo" accept=".xlsx" class="form-control" required>
+                            <button class="btn btn-primary" type="submit">
+                                <span class="spinner-border spinner-border-sm d-none me-1"></span>Subir y limpiar
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Registro de auditoría -->
+    <section th:if="${reporte != null}" id="reporte">
+        <h2 class="h5">Registro de auditoría · <span th:text="${reporte.encuesta}"></span>
+            <small class="text-muted" th:text="${reporte.archivo}"></small></h2>
+        <div class="row g-2 mb-3 text-center">
+            <div class="col-6 col-md-2"><div class="kpi"><div class="kpi-n" th:text="${reporte.filasLeidas}"></div>Filas leídas</div></div>
+            <div class="col-6 col-md-2"><div class="kpi kpi-ok"><div class="kpi-n" th:text="${reporte.filasImportadas}"></div>Importadas</div></div>
+            <div class="col-6 col-md-2"><div class="kpi kpi-warn"><div class="kpi-n" th:text="${reporte.filasOmitidas}"></div>Omitidas</div></div>
+            <div class="col-6 col-md-2"><div class="kpi"><div class="kpi-n" th:text="${reporte.celdasCorregidas}"></div>Celdas corregidas</div></div>
+            <div class="col-6 col-md-2"><div class="kpi"><div class="kpi-n" th:text="${reporte.valoresDescartados}"></div>Valores → nulo</div></div>
+            <div class="col-6 col-md-2"><div class="kpi"><div class="kpi-n" th:text="${reporte.valoresAtipicos}"></div>Atípicos</div></div>
+        </div>
+        <p class="small text-muted">
+            <span th:text="${reporte.columnasMapeadas}"></span> columnas reconocidas ·
+            <span th:text="${reporte.columnasBasura}"></span> columnas basura ignoradas (Puntos / Comentarios / vacías) ·
+            <span th:text="${reporte.celdasVacias}"></span> celdas vacías (preguntas condicionales o sin responder)
+            <span th:if="${!reporte.columnasIgnoradas.isEmpty()}">· Otras columnas no utilizadas:
+                <span th:text="${#strings.listJoin(reporte.columnasIgnoradas, ', ')}"></span></span>
+        </p>
+
+        <div class="d-flex flex-wrap gap-2 mb-2" id="filtros-incidencias">
+            <button class="btn btn-sm btn-outline-secondary active" data-tipo="">Todas</button>
+            <button class="btn btn-sm btn-outline-success" data-tipo="CORREGIDO">Corregidos</button>
+            <button class="btn btn-sm btn-outline-danger" data-tipo="DESCARTADO">Descartados</button>
+            <button class="btn btn-sm btn-outline-warning" data-tipo="ATIPICO">Atípicos</button>
+            <button class="btn btn-sm btn-outline-dark" data-tipo="OMITIDA">Filas omitidas</button>
+            <button class="btn btn-sm btn-outline-info" data-tipo="ADVERTENCIA">Advertencias</button>
+        </div>
+        <div class="table-responsive tabla-scroll">
+            <table class="table table-sm table-hover align-middle" id="tabla-incidencias">
+                <thead class="table-light"><tr><th>Fila</th><th>Columna</th><th>Valor original</th><th>Tipo</th><th>Detalle</th></tr></thead>
+                <tbody>
+                <tr th:each="i : ${reporte.incidencias}" th:attr="data-tipo=${i.tipo()}">
+                    <td th:text="${i.fila()}"></td>
+                    <td class="small" th:text="${#strings.abbreviate(i.columna(), 60)}" th:title="${i.columna()}"></td>
+                    <td class="small" th:text="${#strings.abbreviate(i.original(), 40)}"></td>
+                    <td><span class="badge"
+                              th:classappend="${i.tipo() == 'CORREGIDO'} ? 'text-bg-success' : (${i.tipo() == 'DESCARTADO'} ? 'text-bg-danger' : (${i.tipo() == 'ATIPICO'} ? 'text-bg-warning' : (${i.tipo() == 'OMITIDA'} ? 'text-bg-dark' : 'text-bg-info')))"
+                              th:text="${i.tipo()}"></span></td>
+                    <td class="small" th:text="${i.detalle()}"></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <p class="small text-muted" th:if="${reporte.incidenciasNoMostradas > 0}">
+            … y <span th:text="${reporte.incidenciasNoMostradas}"></span> incidencias más no mostradas.</p>
+        <a class="btn btn-outline-primary" th:href="@{/datos}">Ir a Gestión de datos</a>
+        <a class="btn btn-outline-primary" th:href="@{/analisis-univariado}">Ir al análisis univariado</a>
+    </section>
+</main>
+
+<th:block th:replace="~{fragments :: scripts}"></th:block>
+<script>
+    document.querySelectorAll('.form-carga').forEach(f => f.addEventListener('submit', () => {
+        const b = f.querySelector('button'); b.disabled = true; b.querySelector('.spinner-border').classList.remove('d-none');
+    }));
+    document.querySelectorAll('#filtros-incidencias button').forEach(btn => btn.addEventListener('click', () => {
+        document.querySelectorAll('#filtros-incidencias button').forEach(x => x.classList.remove('active'));
+        btn.classList.add('active');
+        document.querySelectorAll('#tabla-incidencias tbody tr').forEach(tr =>
+            tr.style.display = (!btn.dataset.tipo || tr.dataset.tipo === btn.dataset.tipo) ? '' : 'none');
+    }));
+    if (document.getElementById('reporte')) document.getElementById('reporte').scrollIntoView({behavior: 'smooth'});
+</script>
+</body>
+</html>

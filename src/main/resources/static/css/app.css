@@ -1,0 +1,19 @@
+:root { --umss-azul: #0b3a6e; --umss-azul-2: #14539a; --umss-dorado: #f2b705; }
+body { background: #f4f6fa; }
+.institucional { background: var(--umss-azul); color: #fff; }
+.institucional .logo { height: 52px; width: auto; background: #fff; border-radius: 6px; padding: 3px; }
+.nav-principal { background: var(--umss-azul-2); border-bottom: 3px solid var(--umss-dorado); }
+.nav-principal .nav-link { color: rgba(255,255,255,.85); padding: .7rem 1rem; }
+.nav-principal .nav-link.active, .nav-principal .nav-link:hover { color: #fff; background: rgba(255,255,255,.12); }
+.card-header { font-weight: 600; background: #fff; }
+.kpi { background: #fff; border-radius: .5rem; padding: .6rem; box-shadow: 0 1px 3px rgba(0,0,0,.08); font-size: .8rem; color: #555; }
+.kpi-n { font-size: 1.6rem; font-weight: 700; color: var(--umss-azul); line-height: 1.1; }
+.kpi-ok .kpi-n { color: #198754; } .kpi-warn .kpi-n { color: #b8860b; }
+.tabla-scroll { max-height: 420px; overflow-y: auto; }
+.interpretacion p { margin-bottom: .6rem; }
+#t-stats td:first-child { color: #555; } #t-stats td:last-child { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+.table-num td, .table-num th { font-variant-numeric: tabular-nums; }
+canvas { max-height: 340px; }
+@media (max-width: 576px) { .institucional .logo { height: 38px; } }
+#lista-titulados .btn, #lista-empleadores .btn { font-size: .82rem; }
+#tabla-cont th, #tabla-cont td { white-space: nowrap; }

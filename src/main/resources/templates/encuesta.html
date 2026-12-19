@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{fragments-publico :: head(${survey.titulo()})}"></head>
+<body>
+<header th:replace="~{fragments-publico :: header}"></header>
+<main class="page">
+  <h1 th:text="${survey.titulo()}">Encuesta</h1>
+  <p class="lead" th:text="${survey.intro()}"></p>
+  <p class="notice" th:if="${ambos}">
+    Usted tiene doble perfil: completará las dos encuestas, una después de la otra.
+    Esta es la <strong th:text="${pasoPerfil}">1</strong> de 2.
+  </p>
+
+  <div class="progress" aria-live="polite">
+    <div class="bar-track"><div class="bar-fill" id="bar"></div></div>
+    <p class="bar-label" id="barLabel"></p>
+  </div>
+
+  <form id="survey" method="post" th:action="@{/encuesta/{c}(c=${survey.code()})}" th:attr="data-code=${survey.code()}" novalidate>
+    <input type="text" name="sitio_web" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <p class="alert" role="alert" th:if="${errors['_form']}" th:text="${errors['_form']}"></p>
+
+    <section class="step card" th:each="s : ${survey.sections()}" th:attr="data-show=${s.showAttr()}">
+      <h2 th:text="${s.title()}">Sección</h2>
+      <p class="hint" th:if="${s.intro()}" th:text="${s.intro()}"></p>
+
+      <div th:each="f : ${s.fields()}"
+           th:class="'field' + (${errors[f.name()]} ? ' invalid' : '')"
+           th:attr="data-show=${f.showAttr()},data-type=${f.type()},data-name=${f.name()},data-required=${f.required() ? '1' : '0'},data-exact=${f.exact()}">
+        <th:block th:switch="${f.type()}">
+
+          <!-- radio -->
+          <fieldset th:case="'radio'">
+            <legend class="q" th:text="${f.label()}"></legend>
+            <div class="choices">
+              <label class="choice" th:each="o : ${f.options()}">
+                <input type="radio" th:name="${f.name()}" th:value="${o.value()}" th:checked="${v.has(f.name(), o.value())}">
+                <span th:text="${o.label()}"></span>
+              </label>
+            </div>
+          </fieldset>
+
+          <!-- desplegable -->
+          <div th:case="'select'">
+            <label class="q" th:for="'f_' + ${f.name()}" th:text="${f.label()}"></label>
+            <select class="input" th:id="'f_' + ${f.name()}" th:name="${f.name()}">
+              <option value="">Seleccione…</option>
+              <option th:each="o : ${f.options()}" th:value="${o.value()}" th:text="${o.label()}" th:selected="${v.has(f.name(), o.value())}"></option>
+            </select>
+          </div>
+
+          <!-- selección múltiple -->
+          <fieldset th:case="'checkbox'">
+            <legend class="q" th:text="${f.label()}"></legend>
+            <p class="hint counter" th:if="${f.exact() > 0}">Elija exactamente <strong th:text="${f.exact()}">5</strong>. <span class="count">Elegidas: 0</span></p>
+            <div class="choices">
+              <label class="choice" th:each="o : ${f.options()}">
+                <input type="checkbox" th:name="${f.name()}" th:value="${o.value()}" th:checked="${v.has(f.name(), o.value())}">
+                <span th:text="${o.label()}"></span>
+              </label>
+            </div>
+          </fieldset>
+
+          <!-- escala 1-5 -->
+          <fieldset th:case="'likert'">
+            <legend class="q" th:text="${f.label()}"></legend>
+            <div class="likert">
+              <label class="lk" th:each="n : ${#numbers.sequence(1,5)}">
+                <input type="radio" th:name="${f.name()}" th:value="${n}" th:checked="${v.has(f.name(), #strings.toString(n))}">
+                <span th:text="${n}"></span>
+              </label>
+            </div>
+            <p class="ends"><span th:text="${f.lo() != null ? f.lo() : 'Totalmente en desacuerdo'}"></span><span th:text="${f.hi() != null ? f.hi() : 'Totalmente de acuerdo'}"></span></p>
+          </fieldset>
+
+          <!-- escala 1-5 con "No sabe" -->
+          <fieldset th:case="'likert_ns'">
+            <legend class="q" th:text="${f.label()}"></legend>
+            <div class="likert">
+              <label class="lk" th:each="n : ${#numbers.sequence(1,5)}">
+                <input type="radio" th:name="${f.name()}" th:value="${n}" th:checked="${v.has(f.name(), #strings.toString(n))}">
+                <span th:text="${n}"></span>
+              </label>
+              <label class="lk ns">
+                <input type="radio" th:name="${f.name()}" value="NS" th:checked="${v.has(f.name(), 'NS')}">
+                <span>No sabe</span>
+              </label>
+            </div>
+            <p class="ends"><span>1 = Totalmente en desacuerdo</span><span>5 = Totalmente de acuerdo</span></p>
+          </fieldset>
+
+          <!-- número + unidad -->
+          <div th:case="'number_unit'">
+            <label class="q" th:for="'f_' + ${f.name()}" th:text="${f.label()}"></label>
+            <div class="numunit">
+              <input class="input" type="number" min="0" step="any" inputmode="decimal" th:id="'f_' + ${f.name()}" th:name="${f.name()}" th:value="${v.get(f.name())}">
+              <select class="input" th:name="${f.name() + '_unidad'}" aria-label="Unidad">
+                <option value="Años" th:selected="${!v.has(f.name() + '_unidad', 'Meses')}">Años</option>
+                <option value="Meses" th:selected="${v.has(f.name() + '_unidad', 'Meses')}">Meses</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- texto, email, teléfono, url -->
+          <div th:case="*">
+            <label class="q" th:for="'f_' + ${f.name()}"><span th:text="${f.label()}"></span><span class="opt" th:unless="${f.required()}"> (opcional)</span></label>
+            <input class="input" maxlength="120" autocomplete="off"
+                   th:type="${f.type() == 'email' ? 'email' : (f.type() == 'tel' ? 'tel' : 'text')}"
+                   th:id="'f_' + ${f.name()}" th:name="${f.name()}" th:value="${v.get(f.name())}">
+          </div>
+        </th:block>
+        <p class="err" th:text="${errors[f.name()]}"></p>
+      </div>
+    </section>
+
+    <div class="nav">
+      <button type="button" class="btn ghost" id="prev">Anterior</button>
+      <button type="button" class="btn" id="next">Siguiente</button>
+      <button type="submit" class="btn" id="send">Enviar respuestas</button>
+    </div>
+  </form>
+</main>
+<footer th:replace="~{fragments-publico :: footer}"></footer>
+<script th:src="@{/js/publico.js}"></script>
+</body>
+</html>

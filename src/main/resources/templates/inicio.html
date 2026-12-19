@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{fragments-publico :: head('Aviso de privacidad')}"></head>
+<body>
+<header th:replace="~{fragments-publico :: header}"></header>
+<main class="page narrow">
+  <h1>Aviso de privacidad</h1>
+  <p class="lead">Antes de comenzar, queremos explicarle qué hacemos con su información.</p>
+  <div class="card prose">
+    <p>Esta encuesta recoge información <strong>exclusivamente con fines académicos e institucionales</strong>: el proceso de autoevaluación y acreditación ARCUSUR de la Carrera de Ingeniería en Sistemas (FCyT, UMSS) y un proyecto de Simulación de Sistemas.</p>
+    <ul>
+      <li>Sus respuestas se guardan con un código aleatorio (UUID), <strong>separadas de cualquier dato personal</strong>.</li>
+      <li>El correo, el WhatsApp, el LinkedIn y el nombre de la empresa solo se piden donde se indica, se guardan en una tabla <strong>protegida</strong>, aparte de sus respuestas, y solo los ve el administrador de la encuesta.</li>
+      <li>En la encuesta de titulados, si no desea formar parte de la red de contactos, su respuesta es <strong>100 % anónima</strong>.</li>
+      <li>Los resultados se publican siempre de forma agregada.</li>
+    </ul>
+  </div>
+  <form class="card" method="post" th:action="@{/inicio}" novalidate>
+    <input type="text" name="sitio_web" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <p class="alert" role="alert" th:if="${error}" th:text="${error}"></p>
+    <label class="choice">
+      <input type="checkbox" name="acepto" value="si" required>
+      <span>Acepto el tratamiento confidencial de mis datos</span>
+    </label>
+    <div class="field">
+      <label class="q" for="captcha">Verificación: ¿cuánto es <span th:text="${pregunta}">3 + 4</span>?</label>
+      <input class="input short" id="captcha" name="captcha" inputmode="numeric" autocomplete="off" required>
+    </div>
+    <button class="btn" type="submit">Comenzar</button>
+  </form>
+  <p class="admin-link"><a th:href="@{/admin}">Acceso Admin</a></p>
+</main>
+<footer th:replace="~{fragments-publico :: footer}"></footer>
+</body>
+</html>

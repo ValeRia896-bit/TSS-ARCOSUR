@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Simulación y articulación ARCUSUR')}"></head>
+<body>
+<header th:replace="~{fragments :: encabezado(${activo})}"></header>
+
+<main class="container-xl py-4">
+    <h1 class="h4 mb-1">Simulación a futuro y articulación ARCUSUR</h1>
+    <p class="text-muted small mb-3">Las proporciones salen en tiempo real de la encuesta (Supabase); los demás valores son <strong>supuestos editables</strong>.
+        Tres escenarios: Conservador, Base y Optimista. No se muestra ningún dato personal.</p>
+
+    <div class="card shadow-sm mb-3"><div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-sliders"></i> Supuestos del modelo</span>
+        <button class="btn btn-sm btn-outline-secondary" id="btn-reset" type="button">Restablecer</button></div>
+        <div class="card-body"><div class="row g-3" id="sliders"></div></div></div>
+
+    <div id="estado" class="text-muted">Calculando…</div>
+    <div id="notas"></div>
+
+    <div id="resultado" class="d-none">
+        <ul class="nav nav-tabs mb-3">
+            <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#t-demanda" type="button">1. Demanda de contratación</button></li>
+            <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#t-posgrado" type="button">2. Demanda de posgrado FCyT</button></li>
+            <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#t-red" type="button">3. Red de egresados</button></li>
+            <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#t-arcusur" type="button">4. Articulación ARCUSUR</button></li>
+        </ul>
+        <div class="tab-content">
+            <div class="tab-pane fade show active" id="t-demanda"></div>
+            <div class="tab-pane fade" id="t-posgrado"></div>
+            <div class="tab-pane fade" id="t-red"></div>
+            <div class="tab-pane fade" id="t-arcusur"></div>
+        </div>
+    </div>
+</main>
+
+<th:block th:replace="~{fragments :: scripts}"></th:block>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script th:src="@{/js/simulacion.js}"></script>
+</body>
+</html>
