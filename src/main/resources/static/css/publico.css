@@ -93,3 +93,4 @@ html:not(.js) #send{margin-left:auto}
 .site-footer{background:var(--navy-dark);color:#DCE6F4;padding:16px 20px;font-size:.85rem;text-align:center}
 .site-footer p{max-width:900px;margin:0 auto}
 @media (prefers-reduced-motion:reduce){.bar-fill{transition:none}}
+.site-footer .admin-link{margin-top:6px;font-size:.8rem}.site-footer .admin-link a{color:#DCE6F4;text-decoration:underline;opacity:.8}.site-footer .admin-link a:hover{opacity:1}
