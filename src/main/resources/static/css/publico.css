@@ -92,8 +92,4 @@ html:not(.js) #send{margin-left:auto}
 /* Pie */
 .site-footer{background:var(--navy-dark);color:#DCE6F4;padding:16px 20px;font-size:.85rem;text-align:center}
 .site-footer p{max-width:900px;margin:0 auto}
-/* Enlace discreto de acceso administrativo */
-.admin-link{text-align:center;margin:18px 0 0;font-size:.8rem}
-.admin-link a{color:#6B7280;text-decoration:none}
-.admin-link a:hover,.admin-link a:focus{text-decoration:underline;color:var(--navy-dark)}
 @media (prefers-reduced-motion:reduce){.bar-fill{transition:none}}

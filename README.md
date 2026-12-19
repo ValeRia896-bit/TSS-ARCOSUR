@@ -63,5 +63,5 @@ Ejecute `db/02_migracion_app.sql` una vez en Supabase → SQL Editor (es idempot
 
 ## Verificación realizada y límites
 - Las pruebas estadísticas y el modelo de simulación se compilaron aparte y se contrastaron con scipy / cálculo manual.
-- **No se pudo compilar el proyecto completo con Maven** en el entorno de desarrollo (Maven Central bloqueado). Ejecute `mvn clean compile` primero. El código nuevo que más conviene probar es `ReporteService`/`XlsxCharts` (gráficos Apache POI XDDF). Si al descargar el Excel aparece `NoClassDefFoundError: org/openxmlformats/...`, cambie en `pom.xml` `poi-ooxml` por `poi-ooxml-full` (misma versión 5.3.0).
+- **No se pudo compilar el proyecto completo con Maven** en el entorno de desarrollo (Maven Central bloqueado). Ejecute `mvn clean compile` primero. El código nuevo que más conviene probar es `ReporteService`/`XlsxCharts` (gráficos Apache POI XDDF). El `pom.xml` usa `poi-ooxml-full` (en lugar de `poi-ooxml-lite`), necesario para los gráficos nativos.
 - Las proyecciones de `/simulacion` combinan proporciones reales con supuestos editables; no son pronósticos estadísticos.

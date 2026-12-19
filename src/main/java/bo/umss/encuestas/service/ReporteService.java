@@ -30,6 +30,7 @@ public class ReporteService {
     public record Seleccion(boolean limpieza, boolean univariado, boolean cruces, boolean proyeccion, boolean datos,
                             List<Integer> cruceIds, Params params) {}
 
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(ReporteService.class);
     private static final DateTimeFormatter FMT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
     private static final Set<String> COLUMNAS_OCULTAS = Set.of("id_participante", "id_respuesta");
     private static final int ALTO_GRAFICO = 17;
@@ -112,13 +113,13 @@ public class ReporteService {
         try (XSSFWorkbook wb = new XSSFWorkbook(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
             Est e = new Est(wb);
             Params p = (s.params() == null ? Params.porDefecto() : s.params()).acotar();
-            if (s.limpieza()) hojaLimpieza(wb, e, p);
-            if (s.univariado()) hojaUnivariado(wb, e);
-            if (s.cruces()) hojaCruces(wb, e, s.cruceIds() == null ? List.of() : s.cruceIds());
-            if (s.proyeccion()) hojaProyeccion(wb, e, p);
+            if (s.limpieza()) seccion(wb, e, "Resumen_Limpieza_ARCUSUR", () -> hojaLimpieza(wb, e, p));
+            if (s.univariado()) seccion(wb, e, "Analisis_Univariado", () -> hojaUnivariado(wb, e));
+            if (s.cruces()) seccion(wb, e, "Cruces_Seleccionados", () -> hojaCruces(wb, e, s.cruceIds() == null ? List.of() : s.cruceIds()));
+            if (s.proyeccion()) seccion(wb, e, "Proyeccion_Futuro", () -> hojaProyeccion(wb, e, p));
             if (s.datos()) {
-                hojaDatos(wb, e, "Datos_Titulados_Limpios", datosLimpios(Encuesta.TITULADOS));
-                hojaDatos(wb, e, "Datos_Empleadores_Limpios", datosLimpios(Encuesta.EMPLEADORES));
+                seccion(wb, e, "Datos_Titulados_Limpios", () -> hojaDatos(wb, e, "Datos_Titulados_Limpios", datosLimpios(Encuesta.TITULADOS)));
+                seccion(wb, e, "Datos_Empleadores_Limpios", () -> hojaDatos(wb, e, "Datos_Empleadores_Limpios", datosLimpios(Encuesta.EMPLEADORES)));
             }
             if (wb.getNumberOfSheets() == 0) {
                 Sheet sh = wb.createSheet("Sin_contenido");
@@ -128,6 +129,28 @@ public class ReporteService {
             return out.toByteArray();
         } catch (IOException ex) {
             throw new IllegalStateException("No se pudo generar el Excel: " + ex.getMessage(), ex);
+        }
+    }
+
+    /** Si una sección falla, se descarta su hoja a medias y se deja una hoja «Error_…» con la causa; las demás secciones se conservan. */
+    private void seccion(XSSFWorkbook wb, Est e, String nombre, Runnable trabajo) {
+        int antes = wb.getNumberOfSheets();
+        try {
+            trabajo.run();
+        } catch (Throwable ex) {
+            log.error("Falló la sección {} del reporte", nombre, ex);
+            while (wb.getNumberOfSheets() > antes) wb.removeSheetAt(wb.getNumberOfSheets() - 1);
+            Sheet sh = wb.createSheet(("Error_" + nombre).substring(0, Math.min(31, ("Error_" + nombre).length())));
+            sh.setColumnWidth(0, 20000);
+            int r = 0;
+            put(sh, r++, 0, "No se pudo generar la sección «" + nombre + "».", e.titulo);
+            Throwable t = ex;
+            while (t != null && r < 12) {
+                put(sh, r++, 0, t.getClass().getName() + ": " + texto(t.getMessage()), null);
+                t = t.getCause() == t ? null : t.getCause();
+            }
+            StackTraceElement[] st = ex.getStackTrace();
+            for (int i = 0; i < Math.min(6, st.length); i++) put(sh, r++, 0, "   en " + st[i], e.nota);
         }
     }
 

@@ -38,7 +38,17 @@ public class ReportesController {
                                        @RequestParam(defaultValue = "true") boolean cruces, @RequestParam(defaultValue = "true") boolean proyeccion,
                                        @RequestParam(defaultValue = "true") boolean datos, @RequestParam(defaultValue = "") String cruceIds) {
         List<Integer> ids = Arrays.stream(cruceIds.split(",")).map(String::trim).filter(s -> s.matches("\\d{1,3}")).map(Integer::valueOf).toList();
-        byte[] body = reportes.xlsx(new ReporteService.Seleccion(limpieza, univariado, cruces, proyeccion, datos, ids, Params.porDefecto()));
+        byte[] body;
+        try {
+            body = reportes.xlsx(new ReporteService.Seleccion(limpieza, univariado, cruces, proyeccion, datos, ids, Params.porDefecto()));
+        } catch (Throwable ex) {
+            org.slf4j.LoggerFactory.getLogger(ReportesController.class).error("Error generando el reporte", ex);
+            Throwable raiz = ex;
+            while (raiz.getCause() != null && raiz.getCause() != raiz) raiz = raiz.getCause();
+            String msg = "No se pudo generar el reporte.\n" + ex.getClass().getName() + ": " + ex.getMessage()
+                    + "\nCausa raíz: " + raiz.getClass().getName() + ": " + raiz.getMessage();
+            return ResponseEntity.status(500).contentType(new MediaType("text", "plain", StandardCharsets.UTF_8)).body(msg.getBytes(StandardCharsets.UTF_8));
+        }
         return ResponseEntity.ok()
                 .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment().filename("reporte_arcusur_" + LocalDate.now() + ".xlsx").build().toString())
                 .header("Cache-Control", "no-store")
