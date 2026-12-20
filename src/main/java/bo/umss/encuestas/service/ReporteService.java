@@ -28,7 +28,7 @@ import java.util.*;
 public class ReporteService {
 
     public record Seleccion(boolean limpieza, boolean univariado, boolean cruces, boolean proyeccion, boolean datos,
-                            List<Integer> cruceIds, Params params) {}
+                            boolean validacion, List<Integer> cruceIds, Params params) {}
 
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(ReporteService.class);
     private static final DateTimeFormatter FMT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
@@ -41,15 +41,17 @@ public class ReporteService {
     private final CrucesService cruces;
     private final SimulacionService simulacion;
     private final ExportService export;
+    private final ValidacionService validacion;
 
     public ReporteService(JdbcTemplate jdbc, Catalogo catalogo, AnalisisService analisis, CrucesService cruces,
-                          SimulacionService simulacion, ExportService export) {
+                          SimulacionService simulacion, ExportService export, ValidacionService validacion) {
         this.jdbc = jdbc;
         this.catalogo = catalogo;
         this.analisis = analisis;
         this.cruces = cruces;
         this.simulacion = simulacion;
         this.export = export;
+        this.validacion = validacion;
     }
 
     // ------------------------------------------------------------------ estilos y utilidades
@@ -117,6 +119,7 @@ public class ReporteService {
             if (s.univariado()) seccion(wb, e, "Analisis_Univariado", () -> hojaUnivariado(wb, e));
             if (s.cruces()) seccion(wb, e, "Cruces_Seleccionados", () -> hojaCruces(wb, e, s.cruceIds() == null ? List.of() : s.cruceIds()));
             if (s.proyeccion()) seccion(wb, e, "Proyeccion_Futuro", () -> hojaProyeccion(wb, e, p));
+            if (s.validacion()) seccion(wb, e, "Validacion_ARCUSUR", () -> hojaValidacion(wb));
             if (s.datos()) {
                 seccion(wb, e, "Datos_Titulados_Limpios", () -> hojaDatos(wb, e, "Datos_Titulados_Limpios", datosLimpios(Encuesta.TITULADOS)));
                 seccion(wb, e, "Datos_Empleadores_Limpios", () -> hojaDatos(wb, e, "Datos_Empleadores_Limpios", datosLimpios(Encuesta.EMPLEADORES)));
@@ -152,6 +155,103 @@ public class ReporteService {
             StackTraceElement[] st = ex.getStackTrace();
             for (int i = 0; i < Math.min(6, st.length); i++) put(sh, r++, 0, "   en " + st[i], e.nota);
         }
+    }
+
+    // ------------------------------------------------------------------ Hoja: Validacion_ARCUSUR (escala de grises)
+
+    private void hojaValidacion(XSSFWorkbook wb) {
+        XSSFSheet sh = wb.createSheet("Validacion_ARCUSUR");
+        Font fb = wb.createFont(); fb.setBold(true); fb.setFontHeightInPoints((short) 13);
+        Font fh = wb.createFont(); fh.setBold(true);
+        Font fi = wb.createFont(); fi.setItalic(true);
+        CellStyle tit = wb.createCellStyle(); tit.setFont(fb);
+        CellStyle sec = wb.createCellStyle(); sec.setFont(fh); sec.setBorderBottom(BorderStyle.MEDIUM);
+        CellStyle cab = wb.createCellStyle(); cab.setFont(fh); cab.setFillForegroundColor(IndexedColors.GREY_25_PERCENT.getIndex());
+        cab.setFillPattern(FillPatternType.SOLID_FOREGROUND); cab.setBorderBottom(BorderStyle.THIN); cab.setWrapText(true);
+        CellStyle nota = wb.createCellStyle(); nota.setFont(fi);
+        CellStyle num = wb.createCellStyle(); num.setDataFormat(wb.createDataFormat().getFormat("0.0000"));
+        CellStyle num2 = wb.createCellStyle(); num2.setDataFormat(wb.createDataFormat().getFormat("0.00"));
+        sh.setColumnWidth(0, 12000);
+        for (int i = 1; i < 14; i++) sh.setColumnWidth(i, 4600);
+        ValidacionService.Confiabilidad inc = validacion.confiabilidad(false, "TODOS"), exc = validacion.confiabilidad(true, "TODOS");
+        int r = 0;
+        put(sh, r++, 0, "Auditoría y validación estadística — Informe 3 de Acreditación ARCUSUR", tit);
+        ValidacionService.Certificacion cert = validacion.certificacion();
+        put(sh, r++, 0, "Generado: " + cert.generado() + " · Huella SHA-256 global: " + cert.huellaGlobal(), nota);
+        r++;
+        // 1. Alfa lado a lado
+        put(sh, r++, 0, "1. Confiabilidad (alfa de Cronbach) — «No sabe» incluido (0) vs. excluido", sec);
+        r = cabeceraSt(sh, r, 0, cab, "Escala / subdimensión", "k", "n válido (incluye 0)", "Σ s²ᵢ (incl.)", "s² total (incl.)", "α (incluye «No sabe»)", "Interpretación",
+                "n válido (excluye 0)", "Σ s²ᵢ (excl.)", "s² total (excl.)", "α (excluye «No sabe»)", "Interpretación");
+        List<ValidacionService.AlfaFila> a = new ArrayList<>(), b = new ArrayList<>();
+        a.add(inc.global()); a.addAll(inc.subdimensiones()); b.add(exc.global()); b.addAll(exc.subdimensiones());
+        for (int i = 0; i < a.size(); i++) {
+            var x = a.get(i); var y = b.get(i);
+            put(sh, r, 0, x.nombre() + " (ítems " + x.items() + ")", null); put(sh, r, 1, x.k(), null);
+            put(sh, r, 2, x.n(), null); put(sh, r, 3, x.sumaVarianzas(), num); put(sh, r, 4, x.varianzaTotal(), num); put(sh, r, 5, x.alfa(), num); put(sh, r, 6, x.interpretacion(), null);
+            put(sh, r, 7, y.n(), null); put(sh, r, 8, y.sumaVarianzas(), num); put(sh, r, 9, y.varianzaTotal(), num); put(sh, r, 10, y.alfa(), num); put(sh, r, 11, y.interpretacion(), null);
+            r++;
+        }
+        put(sh, r++, 0, inc.alertaCalidad(), nota);
+        for (String n : exc.notas()) put(sh, r++, 0, n, nota);
+        r++;
+        // 2. 18 ítems (excluyendo No sabe)
+        put(sh, r++, 0, "2. Matriz de 18 ítems (análisis con «No sabe» excluido)", sec);
+        r = cabeceraSt(sh, r, 0, cab, "Ítem", "Subdim.", "n válido", "n «No sabe»", "% «No sabe»", "Media", "Desv. est.", "Varianza sᵢ²", "r ítem-total corr.", "α sin el ítem", "Δα", "Diagnóstico");
+        for (var it : exc.items()) {
+            put(sh, r, 0, it.num() + ". " + it.indicador(), null); put(sh, r, 1, it.subdimension(), null); put(sh, r, 2, it.nValido(), null);
+            put(sh, r, 3, it.nNoSabe(), null); put(sh, r, 4, it.pctNoSabe(), num2); put(sh, r, 5, it.media(), num); put(sh, r, 6, it.desviacion(), num);
+            put(sh, r, 7, it.varianza(), num); put(sh, r, 8, it.ritCorregida(), num); put(sh, r, 9, it.alfaSinItem(), num); put(sh, r, 10, it.deltaAlfa(), num);
+            put(sh, r, 11, it.diagnostico(), null); r++;
+        }
+        r++;
+        // 3. Saltos lógicos
+        ValidacionService.Integridad ig = validacion.integridad();
+        put(sh, r++, 0, "3. Auditoría de integridad y saltos lógicos (Titulados, N = " + ig.nTitulados() + ")", sec);
+        r = cabeceraSt(sh, r, 0, cab, "Bloque / variable", "Subgrupo esperado", "n esperado", "n_ef", "Excluidos (N − n_ef)", "% cobertura del total", "% cobertura subgrupo", "Estado");
+        for (var f : ig.filas()) {
+            put(sh, r, 0, f.bloque() + " · " + f.variable(), null); put(sh, r, 1, f.subgrupo(), null); put(sh, r, 2, f.esperado(), null); put(sh, r, 3, f.nEfectivo(), null);
+            put(sh, r, 4, f.excluidos(), null); put(sh, r, 5, f.coberturaTotal(), num2); put(sh, r, 6, f.coberturaSubgrupo(), num2); put(sh, r, 7, f.estado(), null); r++;
+        }
+        var em = ig.empresas();
+        put(sh, r++, 0, "Empresas: registros con nombre = " + em.registrosConNombre() + "; únicas normalizadas = " + em.empresasUnicas() + "; coincidencias legítimas = " + em.coincidenciasLegitimas()
+                + ". " + em.mensaje(), nota);
+        r++;
+        // 4. Normalidad
+        put(sh, r++, 0, "4. Normalidad, asimetría y valores atípicos", sec);
+        r = cabeceraSt(sh, r, 0, cab, "Variable", "n", "Mín.", "Máx.", "Media", "Mediana", "Desv. est.", "CV %", "Q1", "Q3", "RIC", "Atípicos (n)", "% atípicos", "Asimetría", "Curtosis exceso", "Recomendación");
+        for (var n : validacion.normalidad()) {
+            put(sh, r, 0, n.variable(), null); put(sh, r, 1, n.n(), null); put(sh, r, 2, n.minimo(), num2); put(sh, r, 3, n.maximo(), num2); put(sh, r, 4, n.media(), num2);
+            put(sh, r, 5, n.mediana(), num2); put(sh, r, 6, n.desviacion(), num2); put(sh, r, 7, n.cv(), num2); put(sh, r, 8, n.q1(), num2); put(sh, r, 9, n.q3(), num2);
+            put(sh, r, 10, n.iqr(), num2); put(sh, r, 11, n.nOutliers(), null); put(sh, r, 12, n.pctOutliers(), num2); put(sh, r, 13, n.asimetria(), num); put(sh, r, 14, n.curtosisExceso(), num);
+            put(sh, r, 15, n.recomendacion(), null); r++;
+        }
+        r++;
+        // 5. Cruces
+        ValidacionService.AuditoriaCruces ac = validacion.auditoriaCruces();
+        put(sh, r++, 0, "5. Elegibilidad de los " + ac.total() + " cruces (supuestos de χ²) — cumplen: " + ac.cumplen() + " · advertencia: " + ac.advertencia()
+                + " · no calculables: " + ac.noCalculables() + " · no aplica χ² (variable numérica): " + ac.noAplica(), sec);
+        r = cabeceraSt(sh, r, 0, cab, "Cruce", "Tabla r×c", "gl", "n efectivo", "% celdas esp. < 5", "χ²", "p", "V de Cramér", "Dictamen");
+        for (var f : ac.filas()) {
+            put(sh, r, 0, f.num() + ". " + f.titulo(), null); put(sh, r, 1, f.tabla(), null); put(sh, r, 2, f.gl(), null); put(sh, r, 3, f.nEfectivo(), null);
+            put(sh, r, 4, f.pctCeldasBajas(), num2); put(sh, r, 5, f.chi2(), num); put(sh, r, 6, f.p(), num); put(sh, r, 7, f.cramerV(), num); put(sh, r, 8, f.dictamen(), null); r++;
+        }
+        r++;
+        // 6. Simulación
+        ValidacionService.AuditoriaSimulacion si = validacion.auditoriaSimulacion();
+        put(sh, r++, 0, "6. Sensibilidad de la simulación (Conservador ≤ Base ≤ Optimista) — " + si.coherenciaGlobal(), sec);
+        r = cabeceraSt(sh, r, 0, cab, "Parámetro", "Métrica", "Variación %", "Valor del parámetro", "Conservador", "Base", "Optimista", "Δ% Base", "Coherencia");
+        for (var s : si.sensibilidad()) {
+            put(sh, r, 0, s.parametro(), null); put(sh, r, 1, s.metrica(), null); put(sh, r, 2, s.variacionPct(), null); put(sh, r, 3, s.valorParametro(), num);
+            put(sh, r, 4, s.conservador(), num2); put(sh, r, 5, s.base(), num2); put(sh, r, 6, s.optimista(), num2); put(sh, r, 7, s.deltaBasePct(), num2);
+            put(sh, r, 8, s.conservador() <= s.base() + 1e-9 && s.base() <= s.optimista() + 1e-9 ? "OK" : "REVISAR", null); r++;
+        }
+        sh.createFreezePane(1, 3);
+    }
+
+    private static int cabeceraSt(Sheet sh, int r, int c0, CellStyle st, String... titulos) {
+        for (int i = 0; i < titulos.length; i++) put(sh, r, c0 + i, titulos[i], st);
+        return r + 1;
     }
 
     // ------------------------------------------------------------------ Hoja 1: limpieza + ARCUSUR

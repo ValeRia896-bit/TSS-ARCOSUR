@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Validación ARCUSUR')}"></head>
+<body class="validacion">
+<header th:replace="~{fragments :: encabezado(${activo})}"></header>
+<link th:href="@{/css/validacion.css}" rel="stylesheet">
+
+<main class="container-xl py-4 v-main">
+    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-2">
+        <div>
+            <h1 class="h4 mb-1">Auditoría, validación estadística y verificación cruzada</h1>
+            <p class="small mb-0 v-muted">Evidencia para el Informe 3 de Acreditación ARCUSUR · plataforma tss-arcosur. Todos los cálculos se hacen en el servidor sobre la base vigente; no se muestran datos personales.</p>
+        </div>
+        <button type="button" class="btn btn-sm btn-outline-dark no-print" id="btn-imprimir">Imprimir / Exportar vista PDF</button>
+    </div>
+
+    <ul class="nav v-tabs no-print mb-3" id="tabs">
+        <li><a href="#s1" data-sec="s1" class="activa">1 · Confiabilidad</a></li>
+        <li><a href="#s2" data-sec="s2">2 · Integridad</a></li>
+        <li><a href="#s3" data-sec="s3">3 · Normalidad</a></li>
+        <li><a href="#s4" data-sec="s4">4 · Cruces</a></li>
+        <li><a href="#s5" data-sec="s5">5 · Simulación</a></li>
+        <li><a href="#s6" data-sec="s6">6 · Certificación</a></li>
+    </ul>
+
+    <div id="cargando" class="v-muted small">Calculando auditoría… (la primera vez puede tardar unos segundos, evalúa los 40 cruces)</div>
+    <div id="error" class="v-error d-none"></div>
+
+    <section id="s1" class="v-sec d-none">
+        <h2><span>1.</span> Confiabilidad de la escala de empleadores <small>Alfa de Cronbach · 18 ítems Likert</small></h2>
+        <div class="v-controles no-print">
+            <div class="btn-group btn-group-sm" role="group" aria-label="Tratamiento de No sabe">
+                <button type="button" class="btn btn-outline-dark" data-ns="false">Incluir «No sabe» (0)</button>
+                <button type="button" class="btn btn-outline-dark active" data-ns="true">Excluir «No sabe» (solo válidas)</button>
+            </div>
+            <select id="origen" class="form-select form-select-sm w-auto">
+                <option value="TODOS">Origen: todos</option>
+                <option value="EXCEL_HISTORICO">Solo Excel histórico</option>
+                <option value="FORMULARIO_WEB">Solo formulario web</option>
+            </select>
+        </div>
+        <div id="c1"></div>
+    </section>
+    <section id="s2" class="v-sec d-none"><h2><span>2.</span> Integridad, saltos lógicos y desacople por UUID <small>Titulados y empresas</small></h2><div id="c2"></div></section>
+    <section id="s3" class="v-sec d-none"><h2><span>3.</span> Normalidad, asimetría y valores atípicos <small>Variables numéricas de Titulados</small></h2><div id="c3"></div></section>
+    <section id="s4" class="v-sec d-none">
+        <h2><span>4.</span> Auditoría de supuestos de χ², Fisher y V de Cramér <small>40 cruces sugeridos</small></h2>
+        <div id="c4-res"></div>
+        <div class="v-controles no-print" id="filtros4">
+            <button type="button" class="btn btn-sm btn-outline-dark active" data-f="TODOS">Todos</button>
+            <button type="button" class="btn btn-sm btn-outline-dark" data-f="CUMPLE">Cumplen χ²</button>
+            <button type="button" class="btn btn-sm btn-outline-dark" data-f="ADVERTENCIA">Advertencia</button>
+            <button type="button" class="btn btn-sm btn-outline-dark" data-f="NO_CALCULABLE">No calculables</button>
+            <button type="button" class="btn btn-sm btn-outline-dark" data-f="NO_APLICA">No aplica (numéricas)</button>
+        </div>
+        <div id="c4"></div>
+    </section>
+    <section id="s5" class="v-sec d-none"><h2><span>5.</span> Validación y sensibilidad de la simulación <small>/simulacion</small></h2><div id="c5"></div></section>
+    <section id="s6" class="v-sec d-none"><h2><span>6.</span> Certificación de consistencia Web ↔ Excel <small>Misma fuente de datos</small></h2><div id="c6"></div></section>
+</main>
+
+<th:block th:replace="~{fragments :: scripts}"></th:block>
+<script th:src="@{/js/validacion.js}"></script>
+</body>
+</html>

@@ -36,11 +36,12 @@ public class ReportesController {
     @GetMapping("/reportes/xlsx")
     public ResponseEntity<byte[]> xlsx(@RequestParam(defaultValue = "true") boolean limpieza, @RequestParam(defaultValue = "true") boolean univariado,
                                        @RequestParam(defaultValue = "true") boolean cruces, @RequestParam(defaultValue = "true") boolean proyeccion,
-                                       @RequestParam(defaultValue = "true") boolean datos, @RequestParam(defaultValue = "") String cruceIds) {
+                                       @RequestParam(defaultValue = "true") boolean datos, @RequestParam(defaultValue = "true") boolean validacion,
+                                       @RequestParam(defaultValue = "") String cruceIds) {
         List<Integer> ids = Arrays.stream(cruceIds.split(",")).map(String::trim).filter(s -> s.matches("\\d{1,3}")).map(Integer::valueOf).toList();
         byte[] body;
         try {
-            body = reportes.xlsx(new ReporteService.Seleccion(limpieza, univariado, cruces, proyeccion, datos, ids, Params.porDefecto()));
+            body = reportes.xlsx(new ReporteService.Seleccion(limpieza, univariado, cruces, proyeccion, datos, validacion, ids, Params.porDefecto()));
         } catch (Throwable ex) {
             org.slf4j.LoggerFactory.getLogger(ReportesController.class).error("Error generando el reporte", ex);
             Throwable raiz = ex;

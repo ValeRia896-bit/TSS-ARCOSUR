@@ -91,6 +91,9 @@ public final class FormValidator {
         answers.put(f.exportKey(), meses.setScale(1, RoundingMode.HALF_UP).doubleValue());
     }
 
+    private static final java.util.regex.Pattern TIENE_LETRA_O_NUMERO = java.util.regex.Pattern.compile("[\\p{L}\\p{N}]");
+    private static final String MSG_TEXTO_INVALIDO = "Ingrese un nombre válido que contenga letras o números.";
+
     private static void text(Field f, List<String> in, Map<String, Object> answers, Map<String, String> priv,
                              Map<String, List<String>> eff, Map<String, String> errors) {
         String raw = in.isEmpty() ? "" : in.get(0);
@@ -115,7 +118,10 @@ public final class FormValidator {
                 if (!m.matches()) { errors.put(f.name(), "Use el formato linkedin.com/in/su-usuario."); return; }
                 v = "https://www.linkedin.com/in/" + m.group(1);
             }
-            default -> { }
+            default -> {
+                // CP-07: rechaza entradas formadas solo por símbolos (p. ej. «#$%@!$#$»): debe haber al menos una letra o un número.
+                if (!TIENE_LETRA_O_NUMERO.matcher(v).find()) { errors.put(f.name(), MSG_TEXTO_INVALIDO); return; }
+            }
         }
         if (f.priv()) priv.put(f.name(), v); else answers.put(f.name(), v);
         eff.put(f.name(), List.of(v));

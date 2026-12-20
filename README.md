@@ -65,3 +65,9 @@ Ejecute `db/02_migracion_app.sql` una vez en Supabase → SQL Editor (es idempot
 - Las pruebas estadísticas y el modelo de simulación se compilaron aparte y se contrastaron con scipy / cálculo manual.
 - **No se pudo compilar el proyecto completo con Maven** en el entorno de desarrollo (Maven Central bloqueado). Ejecute `mvn clean compile` primero. El código nuevo que más conviene probar es `ReporteService`/`XlsxCharts` (gráficos Apache POI XDDF). El `pom.xml` usa `poi-ooxml-full` (en lugar de `poi-ooxml-lite`), necesario para los gráficos nativos.
 - Las proyecciones de `/simulacion` combinan proporciones reales con supuestos editables; no son pronósticos estadísticos.
+
+## Módulo `/validacion` (Auditoría ARCUSUR)
+- Vista `/validacion` (menú «Validación ARCUSUR», solo admin) con 6 secciones: confiabilidad (α de Cronbach), integridad/saltos lógicos, normalidad, supuestos de χ² de los 40 cruces, validación de la simulación y certificación (SHA-256).
+- API: `GET /api/validacion?excluirNoSabe=true|false&origen=TODOS|EXCEL_HISTORICO|FORMULARIO_WEB`.
+- Excel: hoja `Validacion_ARCUSUR` en `/reportes/xlsx` (casilla «Auditoría y validación estadística»).
+- `FormValidator`: los textos libres que solo tengan símbolos se rechazan (hallazgo CP-07).

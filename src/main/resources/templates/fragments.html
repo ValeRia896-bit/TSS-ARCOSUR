@@ -60,6 +60,10 @@
                         <a class="nav-link" th:classappend="${activo == 'reportes'} ? 'active'" th:href="@{/reportes}">
                             <i class="bi bi-file-earmark-bar-graph"></i> Reportes</a>
                     </li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:classappend="${activo == 'validacion'} ? 'active'" th:href="@{/validacion}">
+                            <i class="bi bi-patch-check"></i> Validación ARCUSUR</a>
+                    </li>
                     <li class="nav-item ms-md-auto">
                         <form method="post" th:action="@{/admin/logout}" class="m-0">
                             <button class="nav-link btn btn-link" type="submit"><i class="bi bi-box-arrow-right"></i> Salir</button>

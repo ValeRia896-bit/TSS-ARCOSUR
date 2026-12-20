@@ -20,7 +20,7 @@
         const ids = [...document.querySelectorAll('#lista-cruces input:checked')].map(i => i.value).join(',');
         const qs = new URLSearchParams({
             limpieza: $('c-limpieza').checked, univariado: $('c-univariado').checked, cruces: $('c-cruces').checked,
-            proyeccion: $('c-proyeccion').checked, datos: $('c-datos').checked, cruceIds: ids
+            proyeccion: $('c-proyeccion').checked, validacion: $('c-validacion').checked, datos: $('c-datos').checked, cruceIds: ids
         });
         window.location.href = '/reportes/xlsx?' + qs;
     });
